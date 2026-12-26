@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  rust-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup/setup-rust
+      - uses: ./actions/ci/rust-validate
+
+  rust-code-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup/setup-rust
+      - uses: ./actions/ci/rust-code-check
+
+  rust-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup/setup-rust
+      - uses: ./actions/ci/rust-tests
+
+  rust-security-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup/setup-rust
+      - uses: ./actions/ci/rust-security-check
+
+  npm-code-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./actions/setup/check-frontend-exists
+        id: check-frontend-exists
+
+      - uses: ./actions/setup/setup-node
+        if: steps.check-frontend-exists.outputs.exists == 'true'
+
+      - uses: ./actions/ci/npm-code-check
+        if: steps.check-frontend-exists.outputs.exists == 'true'
+
+  npm-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./actions/setup/check-frontend-exists
+        id: check-frontend-exists
+
+      - uses: ./actions/setup/setup-node
+        if: steps.check-frontend-exists.outputs.exists == 'true'
+
+      - uses: ./actions/ci/npm-tests
+        if: steps.check-frontend-exists.outputs.exists == 'true'

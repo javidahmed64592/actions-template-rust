@@ -1,0 +1,11 @@
+name: Show Container Logs
+description: Shows the logs of the Docker Compose services.
+
+runs:
+  using: composite
+  steps:
+    - name: Show container logs
+      run: |
+        docker compose logs
+        echo "✅ Logs displayed"
+      shell: bash

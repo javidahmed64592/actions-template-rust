@@ -1,0 +1,13 @@
+[package]
+name = "actions-template-rust"
+version = "0.1.0"
+description = "Actions for repositories derived from my Rust templates."
+edition = "2024"
+repository = "https://github.com/javidahmed64592/actions-template-rust"
+license = "MIT"
+publish = false
+
+[dependencies]
+
+[lints.rust]
+missing_docs = "warn"

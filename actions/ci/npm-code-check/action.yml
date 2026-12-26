@@ -1,0 +1,45 @@
+name: CI - NPM Code Check
+description: Run code checks on the frontend and audit its dependencies.
+
+inputs:
+  frontend-dir:
+    description: "Folder with the frontend"
+    required: false
+    default: "frontend"
+  audit-level:
+    description: "Lowest severity of vulnerability that fails the audit. One of: low, moderate, high, critical"
+    required: false
+    default: "high"
+
+runs:
+  using: composite
+  steps:
+    - name: Run type checking
+      run: |
+        npm run type-check
+        echo "✅ Type checking passed"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash
+
+    - name: Run linting
+      run: |
+        npm run lint
+        echo "✅ Linting passed"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash
+
+    - name: Run formatting check
+      run: |
+        npm run format
+        echo "✅ Formatting check passed"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash
+
+    - name: Audit dependencies
+      env:
+        AUDIT_LEVEL: ${{ inputs.audit-level }}
+      run: |
+        npm audit --audit-level="$AUDIT_LEVEL"
+        echo "✅ Dependency audit passed"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash

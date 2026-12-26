@@ -1,0 +1,9 @@
+name: Setup Rust
+description: Sets up the stable Rust toolchain with a cache for the dependencies.
+
+runs:
+  using: composite
+  steps:
+    # This also sets RUSTFLAGS to "-D warnings", so a warning fails every job that compiles.
+    - name: Install Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1

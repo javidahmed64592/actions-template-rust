@@ -1,0 +1,30 @@
+name: Check Frontend Exists
+description: Check if the repository has a frontend.
+
+inputs:
+  frontend-dir:
+    description: "Folder with the frontend"
+    required: false
+    default: "frontend"
+
+outputs:
+  exists:
+    description: Whether the frontend exists (true/false)
+    value: ${{ steps.check-frontend.outputs.exists }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check if the frontend exists
+      id: check-frontend
+      env:
+        FRONTEND_DIR: ${{ inputs.frontend-dir }}
+      run: |
+        if [ -f "$FRONTEND_DIR/package.json" ]; then
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+          echo "There is no frontend in $FRONTEND_DIR/, skipping its steps"
+        fi
+        echo "✅ Frontend check completed"
+      shell: bash

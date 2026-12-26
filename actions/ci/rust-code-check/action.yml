@@ -1,0 +1,19 @@
+name: CI - Rust Code Check
+description: Check the code's formatting, and lint it with Clippy.
+
+runs:
+  using: composite
+  steps:
+    - name: Check formatting
+      run: |
+        cargo fmt --check
+        echo "✅ Formatting check passed"
+      shell: bash
+
+    # Clippy also does everything that cargo check does
+    - name: Check with Clippy
+      if: ${{ !cancelled() }}
+      run: |
+        cargo clippy --all-targets -- -D warnings
+        echo "✅ Compile check and linting passed"
+      shell: bash

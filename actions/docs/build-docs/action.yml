@@ -1,0 +1,27 @@
+name: Build Documentation with cargo doc
+description: Builds the documentation from the code's comments and uploads it as an artifact.
+
+runs:
+  using: composite
+  steps:
+    - name: Build docs
+      env:
+        RUSTDOCFLAGS: -D warnings
+      run: |
+        cargo doc --no-deps --release
+        echo "✅ Documentation built successfully"
+      shell: bash
+
+    # cargo doc makes no index.html at the top, so the site would open on a 404
+    - name: Add redirect index
+      run: |
+        CRATE=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].name' | tr '-' '_')
+        echo "<meta http-equiv=\"refresh\" content=\"0; url=./$CRATE/index.html\">" > target/doc/index.html
+        echo "✅ Index redirects to $CRATE"
+      shell: bash
+
+    - name: Upload docs artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: documentation
+        path: target/doc

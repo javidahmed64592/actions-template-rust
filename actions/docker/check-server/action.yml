@@ -1,0 +1,27 @@
+name: Check Server
+description: Checks that the server answers on its health endpoint and serves the frontend.
+
+inputs:
+  port:
+    description: "Port that the server is published on"
+    required: false
+    default: "8000"
+
+runs:
+  using: composite
+  steps:
+    - name: Check health endpoint
+      env:
+        PORT: ${{ inputs.port }}
+      run: |
+        curl --fail --silent --show-error "http://localhost:$PORT/api/health"
+        echo "✅ Server health check passed"
+      shell: bash
+
+    - name: Check frontend
+      env:
+        PORT: ${{ inputs.port }}
+      run: |
+        curl --fail --silent --show-error "http://localhost:$PORT/" | grep '<div id="root">'
+        echo "✅ Frontend check passed"
+      shell: bash

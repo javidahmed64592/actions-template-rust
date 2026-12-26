@@ -1,0 +1,29 @@
+name: Setup Node.js
+description: Set up Node.js with npm cache and install the frontend's dependencies.
+
+inputs:
+  frontend-dir:
+    description: "Folder with the frontend"
+    required: false
+    default: "frontend"
+  node-version:
+    description: "Version of Node.js"
+    required: false
+    default: "24"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+        cache-dependency-path: ${{ inputs.frontend-dir }}/package-lock.json
+
+    - name: Install dependencies
+      run: |
+        npm ci
+        echo "✅ Dependencies installed"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash

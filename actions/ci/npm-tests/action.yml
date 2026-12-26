@@ -1,0 +1,22 @@
+name: CI - NPM Tests
+description: Run the frontend's tests, if it has any.
+
+inputs:
+  frontend-dir:
+    description: "Folder with the frontend"
+    required: false
+    default: "frontend"
+
+runs:
+  using: composite
+  steps:
+    - name: Run tests
+      run: |
+        if [ "$(jq '.scripts | has("test")' package.json)" = "false" ]; then
+          echo "::notice title=No frontend tests::package.json has no test script, so there is nothing to run."
+          exit 0
+        fi
+        npm run test
+        echo "✅ Tests passed"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash

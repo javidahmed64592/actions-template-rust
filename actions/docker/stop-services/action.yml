@@ -1,0 +1,11 @@
+name: Stop Services
+description: Stops the Docker Compose services and removes volumes and orphans.
+
+runs:
+  using: composite
+  steps:
+    - name: Stop services
+      run: |
+        docker compose down --volumes --remove-orphans
+        echo "✅ Services stopped"
+      shell: bash

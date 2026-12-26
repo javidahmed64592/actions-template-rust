@@ -1,0 +1,11 @@
+name: CI - Rust Tests
+description: Run the Rust tests.
+
+runs:
+  using: composite
+  steps:
+    - name: Test with cargo
+      run: |
+        cargo test
+        echo "✅ Tests passed"
+      shell: bash

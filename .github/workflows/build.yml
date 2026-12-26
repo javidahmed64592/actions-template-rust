@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./actions/setup/check-frontend-exists
+        id: check-frontend-exists
+
+      - uses: ./actions/setup/setup-node
+        if: steps.check-frontend-exists.outputs.exists == 'true'
+
+      - uses: ./actions/build/build-frontend
+        if: steps.check-frontend-exists.outputs.exists == 'true'
+
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup/setup-rust
+      - uses: ./actions/build/build-release

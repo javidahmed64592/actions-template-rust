@@ -1,0 +1,19 @@
+name: CI - Rust Security Check
+description: Check the dependencies' known vulnerabilities, licences and sources with cargo-deny.
+
+runs:
+  using: composite
+  steps:
+    # Not cargo-deny's own action: it downloads a Docker image, which fails when the runner can't sign in to Docker Hub.
+    # The cache of setup-rust keeps the installed program.
+    - name: Install cargo-deny
+      run: |
+        cargo install cargo-deny --locked
+        echo "✅ cargo-deny installed"
+      shell: bash
+
+    - name: Check dependencies
+      run: |
+        cargo deny check
+        echo "✅ Dependency check passed"
+      shell: bash

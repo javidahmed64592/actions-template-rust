@@ -1,0 +1,37 @@
+name: CI - Rust Validation Checks
+description: Check that Cargo.toml is valid and that the version is the same in every file.
+
+inputs:
+  frontend-dir:
+    description: "Folder with the frontend. Its version is only checked if it exists."
+    required: false
+    default: "frontend"
+
+runs:
+  using: composite
+  steps:
+    - name: Check Cargo.toml and Cargo.lock
+      run: |
+        # Fails if Cargo.toml is invalid, or if Cargo.lock has another version or other dependencies
+        cargo metadata --locked --format-version 1 > /dev/null
+        echo "✅ Cargo.toml is valid and matches Cargo.lock"
+      shell: bash
+
+    - name: Check version consistency
+      env:
+        FRONTEND_DIR: ${{ inputs.frontend-dir }}
+      run: |
+        VERSION=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+        echo "Reference version (Cargo.toml): $VERSION"
+
+        if [ -f "$FRONTEND_DIR/package.json" ]; then
+          for file in package.json package-lock.json; do
+            FRONTEND_VERSION=$(jq -r '.version' "$FRONTEND_DIR/$file")
+            if [ "$FRONTEND_VERSION" != "$VERSION" ]; then
+              echo "❌ $FRONTEND_DIR/$file: $FRONTEND_VERSION (expected $VERSION)"
+              exit 1
+            fi
+          done
+        fi
+        echo "✅ All versions match: $VERSION"
+      shell: bash

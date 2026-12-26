@@ -1,0 +1,18 @@
+name: Build Frontend
+description: Build the frontend.
+
+inputs:
+  frontend-dir:
+    description: "Folder with the frontend"
+    required: false
+    default: "frontend"
+
+runs:
+  using: composite
+  steps:
+    - name: Build frontend
+      run: |
+        npm run build
+        echo "✅ Frontend built successfully"
+      working-directory: ${{ inputs.frontend-dir }}
+      shell: bash

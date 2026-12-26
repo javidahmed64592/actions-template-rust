@@ -1,0 +1,11 @@
+name: Build Release
+description: Build the Rust package in release mode.
+
+runs:
+  using: composite
+  steps:
+    - name: Build release
+      run: |
+        cargo build --release
+        echo "✅ Release built successfully"
+      shell: bash
